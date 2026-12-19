@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fafafc">
+  <title>Ming · 静息</title>
+  <style>
+    :root{--bg:#fafafc;--ink:#0a0a0b;--muted:#6e6e73;--blue:#0071e3;--line:rgba(0,0,0,.065);--ease:cubic-bezier(.22,1,.36,1)}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100dvh;color:var(--ink);background:var(--bg);font-family:Inter,-apple-system,BlinkMacSystemFont,"Noto Sans SC","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+    button{font:inherit;cursor:pointer}
+    button:focus-visible{outline:3px solid rgba(0,113,227,.25);outline-offset:3px}
+    .app{width:min(100%,520px);min-height:100dvh;margin:auto;padding:26px 24px 34px;display:flex;flex-direction:column}
+    .top{display:flex;align-items:center;justify-content:space-between;max-height:48px;overflow:hidden;opacity:1;transform:translateY(0);transition:max-height .9s var(--ease),opacity .9s var(--ease),transform .9s var(--ease)}
+    .brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:650;letter-spacing:-.03em}
+    .brand-mark{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;color:#fff;background:#1d1d1f;font-size:12px}
+    .status{color:var(--muted);font-size:11px}
+    .main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:46px 0 30px}
+    .eyebrow{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.1em}
+    .eyebrow i{width:7px;height:7px;border-radius:50%;background:#30d158;box-shadow:0 0 0 5px rgba(48,209,88,.1)}
+    h1{max-width:390px;margin:22px 0 0;font-size:clamp(32px,8.5vw,48px);font-weight:600;letter-spacing:-.065em;line-height:1.18}
+    .intro{display:none}
+    .breath-stage{position:relative;width:290px;height:290px;margin:38px 0 30px;display:grid;place-items:center;isolation:isolate}
+    .breath-stage:before{content:"";position:absolute;inset:18px;border-radius:50%;background:radial-gradient(circle,rgba(217,239,255,.72),rgba(239,247,252,.28) 52%,transparent 72%);filter:blur(8px);animation:mist 12s ease-in-out infinite}
+    .waves{position:absolute;inset:0;z-index:0;overflow:visible}
+    .waves span{position:absolute;left:50%;top:50%;width:82px;height:82px;border:1px solid rgba(0,113,227,.17);border-radius:50%;transform:translate(-50%,-50%) scale(.7);opacity:0;animation:ripple 12s cubic-bezier(.37,0,.22,1) infinite}
+    .waves span:nth-child(2){animation-delay:2.4s}.waves span:nth-child(3){animation-delay:4.8s}.waves span:nth-child(4){animation-delay:7.2s}.waves span:nth-child(5){animation-delay:9.6s}
+    .orb{position:relative;z-index:1;width:138px;height:138px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0;border:0;border-radius:50%;color:#3c719b;background:radial-gradient(circle at 35% 28%,#fff 0,#e8f6ff 40%,#86c9f4 100%);box-shadow:0 18px 55px rgba(0,113,227,.18),inset 0 0 28px rgba(255,255,255,.8);transition:transform 1s var(--ease),box-shadow 1s var(--ease);animation:orbRest 10s ease-in-out infinite}
+    .orb:after{content:"";position:absolute;inset:20px;border-radius:50%;border:1px solid rgba(255,255,255,.72)}
+    .phase{position:relative;z-index:2;color:inherit;font-size:12px;font-weight:600;letter-spacing:.04em}
+    .orb-time{position:relative;z-index:2;color:rgba(60,113,155,.72);font-size:11px;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .3s}
+    .orb.has-time .orb-time{opacity:1}
+    .running .orb{animation:breathe 8s ease-in-out infinite;box-shadow:0 22px 72px rgba(0,113,227,.28)}
+    .running .waves span{animation-duration:8s;border-color:rgba(0,113,227,.23)}
+    @keyframes orbRest{0%,100%{transform:scale(.97)}50%{transform:scale(1.03)}}
+    @keyframes breathe{0%,100%{transform:scale(.82)}50%{transform:scale(1.12)}}
+    @keyframes ripple{0%{transform:translate(-50%,-50%) scale(.55);opacity:0}14%{opacity:.48}68%{opacity:.12}100%{transform:translate(-50%,-50%) scale(3.2);opacity:0}}
+    @keyframes mist{0%,100%{transform:scale(.92);opacity:.65}50%{transform:scale(1.1);opacity:1}}
+    .controls{display:flex;flex-direction:column;align-items:center;gap:18px;max-height:70px;opacity:1;transform:translateY(0);transition:max-height .9s var(--ease),opacity .9s var(--ease),transform .9s var(--ease);overflow:hidden}
+    .duration{position:relative;display:flex;gap:3px;padding:4px;background:rgba(0,0,0,.035);border-radius:999px}
+    .duration-jelly{position:absolute;top:4px;bottom:4px;left:0;width:58px;pointer-events:none;transition:transform .58s cubic-bezier(.2,1.4,.4,1)}
+    .duration-jelly i{display:block;width:100%;height:100%;background:#fff;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+    .duration-jelly.moving i{animation:jelly .58s var(--ease)}
+    @keyframes jelly{0%,100%{transform:scale(1)}35%{transform:scale(1.2,.8)}65%{transform:scale(.94,1.08)}82%{transform:scale(1.04,.97)}}
+    .duration button{position:relative;z-index:1;min-width:58px;padding:8px 12px;color:var(--muted);background:transparent;border:0;border-radius:999px;font-size:12px}
+    .duration button.active{color:var(--ink)}
+    .start{height:48px;padding:0 25px;color:#fff;background:#1d1d1f;border:0;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.16);font-size:14px;font-weight:600;transition:transform .25s var(--ease),box-shadow .25s}
+    .start:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.2)}
+    .start:active{transform:scale(.96)}
+    .timer{height:22px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .3s}
+    .timer.visible{opacity:1}
+    .footer{display:flex;justify-content:center;max-height:30px;color:#8e8e93;font-size:11px;opacity:1;transform:translateY(0);transition:max-height .8s var(--ease),opacity .8s var(--ease),transform .8s var(--ease);overflow:hidden}
+    .footer b{color:#4d4d52;font-weight:600}
+    body.opening .top,body.opening .controls,body.opening .footer{max-height:0;opacity:0;transform:translateY(26px);pointer-events:none}
+    body.opening .main{padding-bottom:0}
+    body.opening .phase{color:#6e9bc1;animation:phasePulse 2s ease-in-out infinite}
+    @keyframes phasePulse{0%,100%{opacity:.45;letter-spacing:.04em}50%{opacity:1;letter-spacing:.14em}}
+    @media(max-width:390px){.app{padding-left:18px;padding-right:18px}.main{padding-top:30px}.breath-stage{transform:scale(.88);margin:26px 0 18px}h1{font-size:38px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body class="opening">
+  <main class="app">
+    <header class="top"><div class="brand"><span class="brand-mark">M</span><span>Ming</span></div><span class="status">静息空间</span></header>
+    <section class="main">
+      <div class="eyebrow">静息练习</div>
+      <h1>呼吸回到当下</h1>
+      <div class="breath-stage" id="breathStage"><div class="waves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><button class="orb" id="orbButton" aria-label="开始冥想"><span class="phase" id="phase">静息</span><span class="orb-time" id="timer">05:00</span></button></div>
+      <div class="controls">
+        <div class="duration" id="duration"><span class="duration-jelly"><i></i></span><button class="active" data-minutes="5">5 分钟</button><button data-minutes="10">10 分钟</button><button data-minutes="15">15 分钟</button></div>
+      </div>
+    </section>
+    <footer class="footer">本周已练习 <b>32 分钟</b></footer>
+  </main>
+  <script>
+    const state={minutes:5,remaining:300,running:false,id:null};
+    const $=s=>document.querySelector(s);
+    const durationButtons=[...document.querySelectorAll('[data-minutes]')];
+    const jelly=$('.duration-jelly');
+    function formatTime(value){return `${String(Math.floor(value/60)).padStart(2,'0')}:${String(value%60).padStart(2,'0')}`}
+    function moveJelly(button,animate=true){jelly.style.width=button.offsetWidth+'px';jelly.style.transform=`translateX(${button.offsetLeft}px)`;if(animate){jelly.classList.remove('moving');void jelly.offsetWidth;jelly.classList.add('moving')}}
+    function update(){ $('#timer').textContent=formatTime(state.remaining); $('#orbButton').classList.toggle('has-time',state.running||state.remaining<state.minutes*60); $('#phase').textContent=state.remaining===0?'练习完成':state.running?(state.remaining%8<4?'吸气':'呼气'):(state.remaining<state.minutes*60?'已暂停':'准备开始'); $('#orbButton').setAttribute('aria-label',state.running?'暂停冥想':state.remaining===0?'练习完成':'开始冥想'); $('#breathStage').classList.toggle('running',state.running)}
+    durationButtons.forEach(button=>button.addEventListener('click',()=>{if(state.running)return;durationButtons.forEach(item=>item.classList.toggle('active',item===button));state.minutes=Number(button.dataset.minutes);state.remaining=state.minutes*60;moveJelly(button);update()}));
+    function toggle(){if(!state.running&&state.remaining===0)state.remaining=state.minutes*60;state.running=!state.running;clearInterval(state.id);if(state.running){state.id=setInterval(()=>{if(state.remaining>0){state.remaining--;update()}else{state.running=false;clearInterval(state.id);update();$('#phase').textContent='练习完成'}},1000)}update()}
+    $('#orbButton').addEventListener('click',toggle);
+    $('#orbButton').addEventListener('dblclick',()=>{state.running=false;state.remaining=0;clearInterval(state.id);update()});
+    requestAnimationFrame(()=>moveJelly(durationButtons[0],false));window.addEventListener('resize',()=>moveJelly(document.querySelector('.duration button.active'),false));update();
+    window.setTimeout(()=>{document.body.classList.remove('opening');$('#phase').textContent='准备开始';update()},2600);
+  </script>
+</body>
+</html>
